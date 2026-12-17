@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070d19">
+<title>Kwikstep</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#070d19;color:#edf4ff;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ display:flex;justify-content:center
+}
+.app{width:100%;max-width:600px;padding:35px 22px}
+header{text-align:center;padding-top:25px}
+.brand{font-size:30px;font-weight:650;letter-spacing:2px}
+.sub{color:#8da8c9;font-size:13px;letter-spacing:3px;margin-top:8px}
+.orb-wrap{display:flex;justify-content:center;margin:65px 0 35px}
+.orb{
+ width:155px;height:155px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#a4eaff,#328bdf 35%,#102c66 70%,#071020);
+ box-shadow:0 0 25px #168bff,0 0 65px #1265b5, inset 0 0 25px #b5eaff;
+ animation:pulse 3s infinite ease-in-out
+}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 40px #168bff,0 0 90px #1265b5}}
+.greeting{text-align:center;font-size:21px;margin-bottom:12px}
+.status{text-align:center;color:#83a9d4;font-size:13px;letter-spacing:2px}
+.chat{
+ margin-top:45px;min-height:180px;max-height:35vh;overflow:auto;
+ border:1px solid #1e385b;border-radius:18px;padding:16px;
+ background:#0b1525
+}
+.message{padding:12px 14px;border-radius:14px;margin:9px 0;line-height:1.5}
+.kw{background:#122b49;color:#dcecff}
+.user{background:#173c65;text-align:right;margin-left:25px}
+.controls{display:flex;gap:9px;margin-top:16px}
+input{
+ flex:1;min-width:0;background:#101e32;border:1px solid #315277;
+ border-radius:14px;padding:15px;color:white;font-size:16px
+}
+button{
+ border:1px solid #367fc0;background:#123d70;color:white;
+ border-radius:14px;padding:12px 17px;font-size:16px
+}
+button:active{background:#2464a4}
+.note{text-align:center;color:#7188a5;font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">KWIKSTEP</div>
+ <div class="sub">YOUR PERSONAL ASSISTANT</div>
+</header>
+<div class="orb-wrap"><div class="orb"></div></div>
+<div class="greeting" id="greeting">Hello. How may I help?</div>
+<div class="status" id="status">SYSTEM READY</div>
+<div class="chat" id="chat">
+ <div class="message kw">Good evening. How may I help?</div>
+</div>
+<div class="controls">
+ <input id="message" placeholder="Ask me something..." autocomplete="off">
+ <button onclick="sendMessage()">Send</button>
+</div>
+<div class="controls">
+ <button style="width:100%" onclick="speakLast()">Speak response</button>
+</div>
+<div class="note">KWIKSTEP • FIRST PROTOTYPE</div>
+</div>
+<script>
+function greeting(){
+ const h=new Date().getHours();
+ if(h>=5&&h<12)return "Good morning. How may I help?";
+ if(h>=12&&h<18)return "Good afternoon. How may I help?";
+ if(h>=18&&h<22)return "Good evening. How may I help?";
+ return "Hello. How may I help?";
+}
+document.getElementById("greeting").textContent=greeting();
+
+let lastReply=greeting();
+function replyTo(message){
+ const m=message.toLowerCase();
+ if(m.includes("hello")||m.includes("hi"))
+  return "A pleasure to hear from you. What can I do for you?";
+ if(m.includes("your name")||m.includes("who are you"))
+  return "I am Kwikstep, your personal assistant. At your service.";
+ if(m.includes("time"))
+  return "The current time is "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+".";
+ if(m.includes("date"))
+  return "Today is "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+".";
+ if(m.includes("thank"))
+  return "You're most welcome. It is rather what I'm here for.";
+ if(m.includes("joke"))
+  return "I would tell you a joke about the cloud, but it might go over your head.";
+ if(m.includes("help"))
+  return "Certainly. You can ask me about the time, date, or simply have a chat. My abilities will grow as we build.";
+ return "An interesting request. My full AI intelligence has not yet been connected, but we're working on that. What else may I assist you with?";
+}
+function addMessage(text,type){
+ const el=document.createElement("div");
+ el.className="message "+type;
+ el.textContent=text;
+ const chat=document.getElementById("chat");
+ chat.appendChild(el);
+ chat.scrollTop=chat.scrollHeight;
+}
+function sendMessage(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ lastReply=replyTo(text);
+ addMessage(lastReply,"kw");
+ document.getElementById("status").textContent="RESPONSE READY";
+}
+function speakLast(){
+ if(!("speechSynthesis" in window)){
+  document.getElementById("status").textContent="SPEECH NOT SUPPORTED";
+  return;
+ }
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(lastReply);
+ speech.lang="en-GB";
+ speech.rate=0.88;
+ speech.pitch=0.85;
+ speechSynthesis.speak(speech);
+ document.getElementById("status").textContent="SPEAKING";
+ speech.onend=()=>document.getElementById("status").textContent="SYSTEM READY";
+}
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+</script>
+</body>
+</html>
